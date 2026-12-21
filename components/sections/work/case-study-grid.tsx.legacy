@@ -1,0 +1,178 @@
+import React from 'react'
+import { SectionWrapper } from '../section-wrapper'
+import { ArrowUpRight } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { SectionProps } from '../restored/shared-types'
+
+// Helper to normalize image source
+const getImgSrc = (img: string | { src: string } | null | undefined): string => {
+    if (!img) return '/placeholders/case-study-placeholder.png';
+    if (typeof img === 'string') return img;
+    if (typeof img === 'object' && img.src) return img.src;
+    return '/placeholders/case-study-placeholder.png';
+};
+
+export function CaseStudyGrid(props: SectionProps) {
+    const content = props.content || props;
+    const style = content.style || props.style || {};
+
+    // Normalize items: content.items is new source, studies is legacy
+    let items = content.items || content.studies || props.items || [];
+
+    // Fallback if empty to 3 placeholder items
+    if (!items || items.length === 0) {
+        items = [
+            {
+                title: 'Automating Support',
+                subtitle: 'Reduced response time by 90%',
+                label: 'SaaS',
+                image: { src: '/placeholders/case-study-placeholder.png' },
+                ctaText: 'View Case Study',
+                ctaUrl: '#'
+            },
+            {
+                title: 'Lead Generation System',
+                subtitle: '3x qualified leads in 30 days',
+                label: 'B2B',
+                image: { src: '/placeholders/case-study-placeholder.png' },
+                ctaText: 'View Case Study',
+                ctaUrl: '#'
+            },
+            {
+                title: 'Content Scaling',
+                subtitle: '100+ articles generated monthly',
+                label: 'Media',
+                image: { src: '/placeholders/case-study-placeholder.png' },
+                ctaText: 'View Case Study',
+                ctaUrl: '#'
+            }
+        ];
+    }
+
+    const title = content.title || content.headline;
+    const subtitle = content.subtitle || content.subheadline || 'Real results from real clients.';
+
+    return (
+        <SectionWrapper style={style}>
+            {(title || subtitle) && (
+                <div className="text-center mb-16">
+                    {title && <h2 className="text-3xl md:text-5xl font-bold mb-4">{title}</h2>}
+                    {subtitle && <p className="text-gray-500 max-w-2xl mx-auto">{subtitle}</p>}
+                </div>
+            )}
+
+            <div className="grid md:grid-cols-2 gap-8">
+                {items.map((item: CaseStudyItem, idx: number) => (
+                    <CaseStudyCard key={idx} item={item} />
+                ))}
+            </div>
+        </SectionWrapper>
+    )
+}
+
+
+interface CaseStudyItem {
+    image?: string | { src: string };
+    label?: string;
+    title?: string;
+    subtitle?: string;
+    ctaText?: string;
+    ctaUrl?: string;
+
+    // Legacy
+    thumbnailUrl?: string;
+    thumbnailImage?: string;
+    itemImage?: string;
+    itemTitle?: string;
+    itemSubtitle?: string;
+    client?: string;
+    sector?: string;
+    itemLink?: string;
+    linkHref?: string;
+    metric1Label?: string;
+    metric1Value?: string;
+    metric2Label?: string;
+    metric2Value?: string;
+}
+
+function CaseStudyCard({ item }: { item: CaseStudyItem }) {
+    // Normalization logic for backward compatibility
+    const title = item.title || item.itemTitle || 'Untitled Study';
+    const subtitle = item.subtitle || item.itemSubtitle || '';
+    const label = item.label || item.client || item.sector || 'Case Study';
+    const ctaText = item.ctaText || item.itemLink || 'View Case Study';
+    const ctaUrl = item.ctaUrl || item.linkHref || '#';
+
+    // Image logic: Prioritize new 'image' object/string, fallback to legacy keys
+    const rawImage = item.image || item.thumbnailUrl || item.thumbnailImage || item.itemImage;
+    const initialSrc = getImgSrc(rawImage);
+
+    // Client-side state for image error handling
+    const [src, setSrc] = React.useState(initialSrc);
+
+    // Ensure we update src if prop changes (e.g. while editing in builder)
+    React.useEffect(() => {
+        setSrc(getImgSrc(rawImage));
+    }, [rawImage]);
+
+    // Handle internal vs external link
+    const isExternal = ctaUrl.startsWith('http');
+    const LinkComponent = isExternal ? 'a' : Link;
+    const linkProps = isExternal
+        ? { href: ctaUrl, target: '_blank', rel: 'noopener noreferrer' }
+        : { href: ctaUrl };
+
+    return (
+        <LinkComponent {...linkProps} className="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 block">
+            {/* Background Image with Overlay */}
+            <div className="absolute inset-0">
+                <Image
+                    src={src}
+                    alt={title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    onError={() => setSrc('/placeholders/case-study-placeholder.png')}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+            </div>
+
+            {/* Content */}
+            <div className="relative z-10 p-8 h-96 flex flex-col justify-end text-white">
+                <div className="mb-auto">
+                    <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur rounded-lg text-sm font-medium border border-white/10">
+                        {label}
+                    </span>
+                </div>
+
+                {/* Optional Metric/Stats Section (Legacy support or hidden if no data) */}
+                {(item.metric1Value || item.metric2Value) && (
+                    <div className="grid grid-cols-2 gap-4 mb-6 border-t border-white/20 pt-6">
+                        {item.metric1Value && (
+                            <div>
+                                <p className="text-white/60 text-xs uppercase tracking-wider mb-1">{item.metric1Label || 'Metric 1'}</p>
+                                <p className="text-2xl font-bold text-green-400">{item.metric1Value}</p>
+                            </div>
+                        )}
+                        {item.metric2Value && (
+                            <div>
+                                <p className="text-white/60 text-xs uppercase tracking-wider mb-1">{item.metric2Label || 'Metric 2'}</p>
+                                <p className="text-2xl font-bold text-blue-400">{item.metric2Value}</p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                <div className="flex items-end justify-between">
+                    <div>
+                        <h3 className="text-2xl font-bold mb-1">{title}</h3>
+                        <p className="text-white/80 text-sm line-clamp-1">{subtitle}</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-white/10 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all backdrop-blur-sm">
+                        <ArrowUpRight size={20} />
+                    </div>
+                </div>
+            </div>
+        </LinkComponent>
+    );
+}

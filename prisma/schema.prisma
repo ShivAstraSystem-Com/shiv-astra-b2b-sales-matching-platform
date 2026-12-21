@@ -1,0 +1,908 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../lib/generated/prisma-client"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Page {
+  id                 String        @id @default(cuid())
+  title              String
+  slug               String        @unique
+  status             String        @default("draft")
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  menuOrder          Int           @default(0)
+  keywords           String?
+  metaDescription    String?
+  metaTitle          String?
+  ogImage            String?
+  showPaymentSection Boolean       @default(false)
+  structuredData     Json?
+  parentId           String?
+  showInFooter       Boolean       @default(true)
+  showInHeader       Boolean       @default(true)
+  type               String        @default("normal")
+  ogDescription      String?
+  ogTitle            String?
+  themeOverride      Json?
+  twitterCard        String?       @default("summary_large_image")
+  twitterImage       String?
+  parent             Page?         @relation("PageHierarchy", fields: [parentId], references: [id])
+  children           Page[]        @relation("PageHierarchy")
+  versions           PageVersion[]
+  searchIndexes      SearchIndex[]
+  sections           Section[]
+}
+
+model PageVersion {
+  id        String   @id @default(cuid())
+  pageId    String
+  snapshot  Json
+  note      String?
+  editor    String?
+  createdAt DateTime @default(now())
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  pageId    String
+  type      String
+  sortOrder Int
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isHidden  Boolean  @default(false)
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+}
+
+model SectionTemplate {
+  id                String   @id @default(cuid())
+  name              String
+  type              String   @unique
+  category          String
+  description       String?
+  thumbnail         String?
+  defaultProps      Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  preview_image_url String?
+}
+
+model GlobalSettings {
+  id                  String   @id @default("global")
+  siteName            String?
+  contactEmail        String?
+  contactPhone        String?
+  logoUrl             String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  address             String?
+  siteIconUrl         String?
+  socialLinks         Json?
+  businessName        String?
+  businessType        String?
+  geoLat              Float?
+  geoLng              Float?
+  mapEmbedUrl         String?
+  openingHours        Json?
+  priceRange          String?
+  brandFontFamily     String?  @default("inter")
+  googlePlaceId       String?
+  googlePlacesApiKey  String?
+  googleReviewsConfig Json?
+}
+
+model SeoSettings {
+  id                     String   @id @default("seo")
+  googleSiteVerification String?
+  bingSiteVerification   String?
+  defaultMetaTitle       String?
+  defaultMetaDescription String?
+  siteTitleTemplate      String?
+  separator              String   @default("|")
+  robotsTxt              String?
+  sitemapEnabled         Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+  defaultOgImage         String?
+}
+
+model AuthSettings {
+  id                   String   @id @default("auth")
+  supabaseUrl          String?
+  supabaseAnonKey      String?
+  magicLinkEnabled     Boolean  @default(false)
+  magicLinkRedirectUrl String?
+  loginHeading         String?  @default("Login to ShivAstra System")
+  loginSubheading      String?  @default("Enter your email to get a secure login link")
+  loginButtonText      String?  @default("Send magic link")
+  sessionDurationDays  Int      @default(30)
+  allowedDomains       String?
+  updatedAt            DateTime @updatedAt
+}
+
+model ThemeSettings {
+  id                 String   @id @default("theme")
+  updatedAt          DateTime @updatedAt
+  darkAccent         String   @default("#60a5fa")
+  darkBackground     String   @default("#0f172a")
+  darkPrimary        String   @default("#ffffff")
+  darkSecondary      String   @default("#000000")
+  darkText           String   @default("#ffffff")
+  defaultTheme       String   @default("light")
+  lightAccent        String   @default("#3b82f6")
+  lightBackground    String   @default("#ffffff")
+  lightPrimary       String   @default("#000000")
+  lightSecondary     String   @default("#ffffff")
+  lightText          String   @default("#000000")
+  defaultBodyFont    String?  @default("Inter")
+  defaultBrandFont   String?  @default("Inter")
+  defaultHeadingFont String?  @default("Inter")
+}
+
+model AgentSettings {
+  id                         String   @id @default("agent_settings")
+  activeAgent                String   @default("NONE")
+  elevenLabsAgentId          String?
+  elevenLabsAllowText        Boolean  @default(true)
+  elevenLabsApiKey           String?
+  elevenLabsAutoOpen         Boolean  @default(false)
+  elevenLabsScript           String?
+  elevenLabsStartVoice       Boolean  @default(false)
+  n8nApiToken                String?
+  n8nBubbleLabel             String   @default("Chat with ShivAstra")
+  n8nBubblePosition          String   @default("bottom-right")
+  n8nGlobalBubble            Boolean  @default(true)
+  n8nPageCtas                Json?
+  n8nShuffle                 Boolean  @default(true)
+  n8nWebhookUrl              String?
+  standalonePageEnabled      Boolean  @default(false)
+  updatedAt                  DateTime @updatedAt
+  chatLogRetention           String?  @default("30_days")
+  geminiApiKey               String?
+  geminiModel                String?  @default("gemini-2.0-flash")
+  generalAssistantProvider   String   @default("n8n")
+  n8nSupportWebhookEnabled   Boolean  @default(false)
+  ollamaBaseUrl              String?  @default("http://localhost:11434")
+  ollamaModel                String?  @default("llama3")
+  openAiApiKey               String?
+  openAiEnabled              Boolean  @default(false)
+  openAiMaxTokens            Int?     @default(500)
+  openAiModel                String?  @default("gpt-4o-mini")
+  openAiSystemPrompt         String?
+  openAiTemperature          Float    @default(0.7)
+  openRouterApiKey           String?
+  openRouterModel            String?  @default("deepseek/deepseek-r1:free")
+  widgetAgentRotationEnabled Boolean  @default(true)
+  widgetDefaultMode          String   @default("guide")
+  widgetDefaultOutput        String   @default("chat")
+  widgetEnabled              Boolean  @default(false)
+  widgetWelcomeMessage       String?
+}
+
+model AiSettings {
+  id                String   @id @default("default")
+  enabled           Boolean  @default(true)
+  generalProvider   String   @default("openai")
+  model             String   @default("gpt-4o-mini")
+  systemPrompt      String   @default("You are ShivAstra's MSME automation assistant...")
+  temperature       Float    @default(1.0)
+  maxTokens         Int?     @default(1000)
+  openaiApiKey      String?
+  openaiBaseUrl     String?  @default("https://api.openai.com/v1")
+  geminiApiKey      String?
+  geminiBaseUrl     String?  @default("https://generativelanguage.googleapis.com/v1beta")
+  geminiModel       String?  @default("gemini-2.0-flash")
+  openrouterApiKey  String?
+  openrouterBaseUrl String?  @default("https://openrouter.ai/api/v1")
+  openrouterModel   String?  @default("meta-llama/llama-3-8b-instruct")
+  ollamaBaseUrl     String?  @default("http://ollama:11434")
+  ollamaModel       String?  @default("llama3:8b")
+  n8nWebhookUrl     String?
+  n8nAuthToken      String?
+  updatedAt         DateTime @updatedAt
+
+  @@map("ai_settings")
+}
+
+model ChatAgent {
+  id             String   @id @default(cuid())
+  name           String
+  role           String
+  avatarUrl      String?
+  welcomeMessage String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model HeaderSettings {
+  id                         String   @id @default("header")
+  menuItems                  Json?
+  updatedAt                  DateTime @updatedAt
+  companyColor1Dark          String?  @default("#ffffff")
+  companyColor1Light         String?  @default("#000000")
+  companyColor2Dark          String?  @default("#ffffff")
+  companyColor2Light         String?  @default("#000000")
+  companyColor3Dark          String?  @default("#ffffff")
+  companyColor3Light         String?  @default("#000000")
+  companyNamePart1           String?
+  companyNamePart2           String?
+  companyNamePart3           String?
+  ctaLinkType                String?
+  ctaLinkValue               String?
+  ctaText                    String?
+  logoDark                   String?
+  logoLight                  String?
+  menuAlignment              String?  @default("right")
+  customFontFamily           String?
+  customFontUrl              String?
+  headerBgDark               String?  @default("#0f172a")
+  headerBgLight              String?  @default("#ffffff")
+  menuStructure              Json?
+  headerBgGradientEndDark    String?  @default("#0f172a")
+  headerBgGradientEndLight   String?  @default("#ffffff")
+  headerBgGradientStartDark  String?  @default("#0f172a")
+  headerBgGradientStartLight String?  @default("#ffffff")
+  headerBgGradientVariant    String?  @default("variant1")
+  headerBgType               String?  @default("solid")
+}
+
+model FooterSettings {
+  id                         String   @id @default("footer")
+  updatedAt                  DateTime @updatedAt
+  bigText                    String?
+  bigTextFont                String?
+  companyNamePart1           String?
+  companyNamePart2           String?
+  companyNamePart3           String?
+  contactAddress             String?
+  contactEmail               String?
+  contactPhone               String?
+  copyrightAlign             String?  @default("center")
+  copyrightText              String?
+  description                String?
+  descriptionAlign           String?  @default("left")
+  logoUrl                    String?
+  addressMapUrl              String?
+  bottomText                 String?
+  column2Heading             String?  @default("Explore")
+  column2Pages               Json?
+  column3Heading             String?  @default("Community")
+  column3Pages               Json?
+  column4Heading             String?  @default("Resources")
+  column4Pages               Json?
+  columnConfig               Json?
+  communityUrl               String?
+  companyColor1Dark          String?  @default("#ffffff")
+  companyColor1Light         String?  @default("#ffffff")
+  companyColor2Dark          String?  @default("#ffffff")
+  companyColor2Light         String?  @default("#ffffff")
+  companyColor3Dark          String?  @default("#ffffff")
+  companyColor3Light         String?  @default("#ffffff")
+  companyNameFont            String?  @default("inter")
+  footerBgDark               String?  @default("#0f172a")
+  footerBgLight              String?  @default("#ffffff")
+  newsletterHeading          String?
+  socialBottomPosition       String?  @default("right")
+  socialLinks                Json?
+  socialPrimaryLocation      String?  @default("column1")
+  bottomSocialLinks          Json?
+  footerBgGradientEndDark    String?  @default("#0f172a")
+  footerBgGradientEndLight   String?  @default("#ffffff")
+  footerBgGradientStartDark  String?  @default("#0f172a")
+  footerBgGradientStartLight String?  @default("#ffffff")
+  footerBgGradientVariant    String?  @default("variant1")
+  footerBgType               String?  @default("solid")
+}
+
+model PaymentSettings {
+  id                   String   @id @default("payment")
+  updatedAt            DateTime @updatedAt
+  activeGateway        String   @default("NONE")
+  bankAccountName      String?
+  bankAccountNo        String?
+  bankAccountType      String?
+  bankBankName         String?
+  bankBranch           String?
+  bankDetailsText      String?
+  bankEnabled          Boolean  @default(false)
+  bankIFSC             String?
+  bankQrValue          String?
+  cashfreeAppId        String?
+  cashfreeEnabled      Boolean  @default(false)
+  cashfreeSecret       String?
+  defaultCurrency      String   @default("INR")
+  manualGatewayEnabled Boolean  @default(false)
+  manualGatewayLabel   String?
+  manualGatewayQrValue String?
+  manualGatewayUrl     String?
+  phonepeEnabled       Boolean  @default(false)
+  phonepeMerchantId    String?
+  phonepeSaltIndex     String?
+  phonepeSaltKey       String?
+  razorpayEnabled      Boolean  @default(false)
+  razorpayKey          String?
+  razorpaySecret       String?
+  stripeEnabled        Boolean  @default(false)
+  stripePublishableKey String?
+  stripeSecretKey      String?
+  upiDeepLink          String?
+  upiEnabled           Boolean  @default(false)
+  upiLabel             String?  @default("Scan & Pay via UPI")
+  upiQrValue           String?
+}
+
+model PaymentOrder {
+  id            String   @id @default(cuid())
+  amount        Float
+  currency      String   @default("INR")
+  description   String?
+  customerName  String?
+  customerEmail String?
+  customerPhone String?
+  gatewayType   String
+  gatewayRefId  String?
+  checkoutUrl   String?
+  status        String   @default("created")
+  events        Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AnalyticsSettings {
+  id                String   @id @default("analytics")
+  gaEnabled         Boolean  @default(false)
+  gaEvents          Json?
+  gaMeasurementId   String?
+  gaServiceAccount  String?
+  metaAccessToken   String?
+  pixelEnabled      Boolean  @default(false)
+  pixelEvents       Json?
+  pixelId           String?
+  updatedAt         DateTime @updatedAt
+  consentBannerText String?
+  consentEnabled    Boolean  @default(true)
+  customBodyScripts String?
+  customHeadScripts String?
+  fbPixelEnabled    Boolean  @default(false)
+  fbPixelId         String?
+  privacyPolicyUrl  String?
+  ga4PropertyId     String?
+}
+
+model PageSoundSettings {
+  id String @id @default("sound")
+}
+
+model GlobalSoundSettings {
+  id           String   @id @default("global_sound")
+  enabled      Boolean  @default(false)
+  iconPosition String   @default("bottom-right")
+  updatedAt    DateTime @updatedAt
+}
+
+model PageSound {
+  id        String   @id @default(cuid())
+  pagePath  String   @unique
+  pageName  String?
+  isEnabled Boolean  @default(true)
+  audioUrl  String?
+  volume    Int      @default(50)
+  isLoop    Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id                 String              @id @default(cuid())
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  name               String?
+  email              String?
+  phone              String?
+  serviceInterest    String?
+  budgetMin          Float?
+  budgetMax          Float?
+  timeline           String?
+  description        String?
+  source             String              @default("contact_form")
+  qualificationScore Int                 @default(0)
+  isQualified        Boolean             @default(false)
+  isImportant        Boolean             @default(false)
+  isRead             Boolean             @default(false)
+  status             String              @default("new")
+  chatConversations  ChatConversation[]
+  contactSubmissions ContactSubmission[]
+  voiceSessions      VoiceSession[]
+}
+
+model VoiceSession {
+  id                  String   @id @default(cuid())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  elevenLabsSessionId String?  @unique
+  status              String?
+  transcript          String?
+  duration            Int?
+  extractedName       String?
+  extractedEmail      String?
+  extractedPhone      String?
+  extractedIntent     String?
+  leadId              String?
+  lead                Lead?    @relation(fields: [leadId], references: [id])
+}
+
+model ChatConversation {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  platform          String?
+  transcript        Json?
+  summary           String?
+  extractedBudget   String?
+  extractedTimeline String?
+  leadId            String?
+  language          String?
+  mode              String?
+  sessionId         String   @unique
+  lead              Lead?    @relation(fields: [leadId], references: [id])
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  formData  Json?
+  leadId    String?
+  lead      Lead?    @relation(fields: [leadId], references: [id])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  filename  String
+  type      String
+  mimeType  String
+  size      Int
+  meta      Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  altText   String?
+  title     String?
+}
+
+model FormSettings {
+  id            String   @id
+  name          String
+  spamEnabled   Boolean  @default(false)
+  autoReply     Boolean  @default(false)
+  replySubject  String?
+  replyBody     String?
+  replyBodyHtml String?
+  replyMode     String?  @default("TEXT")
+  updatedAt     DateTime @updatedAt
+}
+
+model IntegrationSettings {
+  id                           String   @id @default("integrations")
+  smtpHost                     String?
+  smtpPort                     Int?
+  smtpUser                     String?
+  smtpPassword                 String?
+  smtpSecure                   Boolean  @default(true)
+  fromName                     String?
+  fromEmail                    String?
+  waDefaultNumber              String?  @default("+91 0000000000")
+  waMessageTemplate            String?
+  waOpenInNewTab               Boolean  @default(true)
+  waUrlFormat                  String?  @default("wa.me")
+  updatedAt                    DateTime @updatedAt
+  n8nBaseWebhookUrl            String?
+  n8nEnabled                   Boolean  @default(false)
+  n8nRecipients                String?
+  n8nSecretToken               String?
+  sendLeadsToN8n               Boolean  @default(false)
+  sendSalesToN8n               Boolean  @default(false)
+  sendPaymentsToN8n            Boolean  @default(false)
+  sendSystemAlertsToN8n        Boolean  @default(false)
+  weeklyAnalyticsReportEnabled Boolean  @default(false)
+  turnstileEnabled             Boolean  @default(false)
+  turnstileSiteKey             String?
+  turnstileSecretKey           String?
+  n8nMode                      String   @default("PRODUCTION")
+  n8nTestWebhookUrl            String?
+  n8nWebhookAlertUrl           String?
+  n8nWebhookAnalyticsUrl       String?
+  n8nWebhookFormUrl            String?
+  n8nWebhookLeadUrl            String?
+  n8nWebhookPaymentUrl         String?
+  n8nWebhookReportUrl          String?
+  waGlobalEnabled              Boolean  @default(true)
+  telegramBotToken             String?
+  telegramChatId               String?
+  telegramEnabled              Boolean  @default(false)
+  whatsappBusinessAccountId    String?
+  whatsappCloudApiAccessToken  String?
+  whatsappPhoneNumberId        String?
+}
+
+model NotificationSettings {
+  id              String   @id @default("notifications")
+  emailEnabled    Boolean  @default(false)
+  emailRecipients String?
+  whatsappEnabled Boolean  @default(false)
+  whatsappNumber  String?
+  eventsConfig    Json?
+  updatedAt       DateTime @updatedAt
+}
+
+model NotificationLog {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  event       String
+  channel     String
+  status      String
+  recipient   String
+  message     String?
+  payload     Json?
+  actorRole   String?
+  actorUserId String?
+}
+
+model SystemLog {
+  id        String   @id @default(cuid())
+  level     String
+  category  String
+  message   String
+  details   Json?
+  createdAt DateTime @default(now())
+}
+
+model WhatsAppMessageOverride {
+  id         String   @id @default(cuid())
+  messageKey String   @unique
+  message    String
+  updatedAt  DateTime @updatedAt
+}
+
+model WhatsAppButtonRegistry {
+  id             String   @id @default(cuid())
+  messageKey     String   @unique
+  pageSlug       String?
+  sectionId      String?
+  label          String?
+  defaultMessage String?
+  lastSeenAt     DateTime @default(now())
+  isActive       Boolean  @default(true)
+  jsonPath       String?
+  message        String?
+  phone          String?
+  source         String   @default("auto")
+}
+
+model SearchIndex {
+  id        String   @id @default(uuid())
+  pageId    String
+  sectionId String?
+  content   String
+  tokens    String?
+  embedding String?
+  url       String
+  updatedAt DateTime @updatedAt
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+}
+
+model ElevenLabsSettings {
+  id                 String   @id @default("default")
+  enabled            Boolean  @default(false)
+  apiKey             String?
+  defaultVoiceId     String?
+  defaultAgentId     String?
+  enableTTS          Boolean  @default(true)
+  enableSTT          Boolean  @default(true)
+  ttsOutputFormat    String   @default("mp3_44100_128")
+  sttModel           String   @default("scribe_v2")
+  useConvAIWebsocket Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+}
+
+model User {
+  id               String                @id @default(cuid())
+  email            String                @unique
+  name             String?
+  role             String                @default("ADMIN")
+  passwordHash     String?
+  isActive         Boolean               @default(true)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  salesSubmissions SalesFormSubmission[]
+}
+
+model TeamUser {
+  id               String                @id @default(cuid())
+  name             String
+  username         String                @unique
+  passwordHash     String
+  isActive         Boolean               @default(true)
+  createdAt        DateTime              @default(now())
+  lastLoginAt      DateTime?
+  lockoutUntil     DateTime?
+  loginAttempts    Int                   @default(0)
+  salesSubmissions SalesFormSubmission[]
+  auditLogs        TeamAuditLog[]
+  permissions      TeamPermission[]
+
+  @@map("team_users")
+}
+
+model TeamPermission {
+  id             String   @id @default(cuid())
+  teamUserId     String
+  moduleKey      String
+  allowedActions Json?
+  createdAt      DateTime @default(now())
+  teamUser       TeamUser @relation(fields: [teamUserId], references: [id], onDelete: Cascade)
+
+  @@unique([teamUserId, moduleKey])
+  @@map("team_permissions")
+}
+
+model TeamAuditLog {
+  id          String   @id @default(cuid())
+  teamUserId  String
+  action      String
+  moduleKey   String?
+  entityId    String?
+  beforeAfter Json?
+  timestamp   DateTime @default(now())
+  teamUser    TeamUser @relation(fields: [teamUserId], references: [id], onDelete: Cascade)
+
+  @@map("team_audit_logs")
+}
+
+model SalesFormSubmission {
+  id                      String               @id @default(cuid())
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  status                  String               @default("NEW")
+  applicantName           String
+  businessName            String
+  city                    String
+  whatsapp                String
+  email                   String?
+  formDataJson            Json
+  verificationNotes       String?
+  verificationChecklist   Json?
+  matchDataJson           Json?
+  auditLogJson            Json?
+  assignedToUserId        String?
+  assignedToTeamUserId    String?
+  flags                   Json?
+  nextActionAt            DateTime?
+  priority                String?              @default("NORMAL")
+  verificationScore       Int?                 @default(0)
+  bestTime                String?
+  contentBlocker          String?
+  contentDeliveryInterest String?
+  contentStatus           String?
+  serviceArea             String?
+  teamDetails             String?
+  assignedToTeamUser      TeamUser?            @relation(fields: [assignedToTeamUserId], references: [id])
+  assignedToUser          User?                @relation(fields: [assignedToUserId], references: [id])
+  activities              SalesMatchActivity[]
+}
+
+model SalesFormEmailTemplate {
+  id          String   @id @default(cuid())
+  templateKey String   @unique
+  subject     String
+  bodyText    String
+  bodyHtml    String?
+  mode        String   @default("TEXT")
+  format      String   @default("TEXT")
+  text_body   String?
+  html_body   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SalesFormEmailLog {
+  id                  String   @id @default(cuid())
+  submissionId        String
+  templateKey         String
+  sentTo              String
+  status              String
+  error               String?
+  sentAt              DateTime @default(now())
+  metadataJson        Json?
+  actorRole           String?
+  actorUserId         String?
+  relatedSalesMatchId String?
+
+  @@index([submissionId])
+}
+
+model SalesFormWebhookLog {
+  id                  String   @id @default(cuid())
+  submissionId        String
+  eventType           String
+  status              String
+  responseCode        Int?
+  responseBodySnippet String?
+  createdAt           DateTime @default(now())
+  actorUserId         String?
+  error               String?
+  module              String?  @default("sales_match")
+
+  @@index([submissionId])
+  @@index([createdAt])
+}
+
+model SalesMatchActivity {
+  id           String              @id @default(cuid())
+  salesMatchId String
+  actorUserId  String?
+  actorRole    String?
+  type         String
+  message      String?
+  metaJson     Json?
+  createdAt    DateTime            @default(now())
+  salesMatch   SalesFormSubmission @relation(fields: [salesMatchId], references: [id], onDelete: Cascade)
+
+  @@index([salesMatchId])
+  @@index([createdAt])
+}
+
+model WebhookLog {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  module       String
+  event        String
+  url          String
+  method       String   @default("POST")
+  status       String
+  statusCode   Int?
+  requestBody  String?
+  responseBody String?
+  error        String?
+  traceId      String?
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model BlogLegacy {
+  id               String       @id @default(cuid())
+  title            String
+  slug             String       @unique
+  shortDescription String?
+  content          String?
+  status           String       @default("Draft")
+  featuredImage    String?
+  coverImage       String?
+  publishedAt      DateTime?
+  updatedAt        DateTime     @updatedAt
+  createdAt        DateTime     @default(now())
+  metaTitle        String?
+  metaDescription  String?
+  metaKeywords     String?
+  canonicalUrl     String?
+  indexToggle      Boolean      @default(true)
+  authorId         String
+  relatedServices  Json?
+  relatedBlogs     Json?
+  clusterId        String?
+  cluster          BlogLegacy?  @relation("Cluster", fields: [clusterId], references: [id])
+  children         BlogLegacy[] @relation("Cluster")
+  author           AuthorLegacy @relation(fields: [authorId], references: [id])
+
+  @@map("Blog")
+}
+
+model AuthorLegacy {
+  id                String       @id @default(cuid())
+  fullName          String
+  profilePhoto      String?
+  shortBio          String?
+  detailedBio       String?
+  yearsOfExperience Int?
+  expertiseTags     String[]
+  credibilityLine   String?
+  socialLinks       Json?
+  status            String       @default("active")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  blogs             BlogLegacy[]
+
+  @@map("Author")
+}
+
+// ---------------------------------------------------------
+// NEW BLOG SYSTEM MODELS (Additive - Mapped to new tables)
+// ---------------------------------------------------------
+
+model Author {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  profileImage String?
+  bio          String?    @db.Text
+  role         String?
+  socialLinks  Json?
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  blogPosts    BlogPost[]
+
+  @@map("AuthorV2")
+}
+
+model BlogPost {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  excerpt        String?   @db.Text
+  content        String?   @db.Text // rich text / HTML
+  featuredImage  String?
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  status         String    @default("draft") // draft | published
+  
+  // Phase 3: Editorial & Scale
+  internalNotes      String?   @db.Text
+  lastReviewedAt     DateTime?
+  relatedBlogSlugs   String[]  @default([])
+  relatedServiceSlugs String[] @default([])
+
+  // Phase 4A: Editorial Governance
+  editorialStatus    String    @default("draft") // draft | in_review | approved | published
+  editorName         String?
+
+  // Phase 5A: Topic & Pillar Architecture
+  topicId            String?
+  topic              Topic?    @relation(fields: [topicId], references: [id])
+
+  // Phase 6B: Contextual Blog CTAs
+  showCta            Boolean   @default(true)
+
+  // Phase 7B: Blog Performance Signals
+  viewCount          Int       @default(0)
+  avgReadTime        Int?      // seconds, bucketed
+
+  // Phase 7C: Content to Services Alignment
+  primaryService     String?   // content-system | lead-to-meet | none
+
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  authorId       String
+  author         Author    @relation(fields: [authorId], references: [id])
+
+  @@map("BlogPost")
+}
+
+// Phase 5A: Topic & Pillar Architecture
+model Topic {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  description String?     @db.Text
+  isPillar    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  posts       BlogPost[]
+  
+  @@map("Topic")
+}

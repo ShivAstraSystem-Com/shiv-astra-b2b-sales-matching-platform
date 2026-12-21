@@ -1,0 +1,74 @@
+SHIVASTRA SYSTEM PROPRIETARY EVALUATION LICENSE (DRAFT)
+======================================================
+
+STATUS: DRAFT PENDING OWNER AND LEGAL COUNSEL APPROVAL.
+Do not treat this document as finalized legal text until formally approved
+by ShivAstra System. This is NOT an OSI-approved open-source license
+(not MIT, Apache-2.0, GPL, or BSD).
+
+Copyright (c) 2026 ShivAstra System. All rights reserved.
+
+Official Repository:
+https://github.com/ShivAstraSystem-Com/shiv-astra-b2b-sales-matching-platform
+
+------------------------------------------------------------------------------
+
+1. OWNERSHIP
+The original ShivAstra System software, source code, architecture, database
+schemas, documentation, synthetic demo fixtures, and original visual assets
+(collectively, the "Software") are the proprietary intellectual property of
+ShivAstra System. No ownership rights are transferred under this draft.
+
+2. PUBLIC INSPECTION AND PLATFORM TERMS
+The Software is made publicly visible on GitHub for inspection and technical
+review. Independently of this license draft, GitHub's Terms of Service govern
+platform-level viewing and forking of public repositories on GitHub. A GitHub
+fork does not grant rights beyond those expressly stated in this draft or
+separately authorized in writing by ShivAstra System.
+
+3. PERMITTED LOCAL NON-COMMERCIAL EVALUATION (PROPOSED)
+Subject to compliance with these terms, ShivAstra System proposes to permit
+individuals, students, researchers, and organizations to:
+  (a) inspect the Software; and
+  (b) install and run the Software solely in a local, isolated, non-production
+      environment for personal learning, educational study, academic research,
+      security review, or internal non-commercial evaluation.
+
+4. PROHIBITED USES WITHOUT PRIOR WRITTEN AUTHORIZATION
+Unless expressly authorized in a separate written agreement signed by
+ShivAstra System, you may NOT:
+  (a) use the Software, in whole or in part, for any commercial purpose,
+      production business operation, SaaS offering, or paid consulting service;
+  (b) redistribute, publish, mirror, sell, rent, lease, or sublicense the
+      Software (whether modified or unmodified);
+  (c) create or distribute derivative commercial products or white-labeled
+      platforms derived from the Software; or
+  (d) remove, obscure, or alter ShivAstra System copyright notices or
+      third-party license attributions.
+
+5. THIRD-PARTY SOFTWARE AND ASSETS
+This license applies solely to original materials owned by ShivAstra System.
+Third-party packages, frameworks, fonts, icons, and container base images
+remain governed exclusively by their respective licenses and copyright holders,
+as documented in THIRD_PARTY_NOTICES.md. Nothing in this draft restricts any
+rights granted under those third-party licenses.
+
+6. DISCLAIMER OF WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, SHIVASTRA SYSTEM SHALL NOT
+BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
+DAMAGES ARISING OUT OF OR RELATED TO THE USE OF OR INABILITY TO USE THE
+SOFTWARE.
+
+8. FUTURE LICENSING
+Any future transition to an OSI-approved open-source license or commercial
+licensing program requires a separate explicit written decision by
+ShivAstra System.
+
+------------------------------------------------------------------------------
+For licensing inquiries or commercial authorization requests, contact
+ShivAstra System through its official channels.

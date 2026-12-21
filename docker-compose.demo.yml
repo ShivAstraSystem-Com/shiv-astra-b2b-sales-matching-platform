@@ -1,0 +1,54 @@
+name: shivastra-demo
+
+services:
+  demo-db:
+    image: postgres:15-alpine
+    container_name: shivastra-demo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shivastra_demo
+      POSTGRES_PASSWORD: demo_local_only
+      POSTGRES_DB: shivastra_demo
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - shivastra_demo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shivastra_demo -d shivastra_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - shivastra_demo_net
+
+  demo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    container_name: shivastra-demo-app
+    restart: unless-stopped
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DEMO_MODE: "true"
+      DISABLE_EXTERNAL_INTEGRATIONS: "true"
+      DATABASE_URL: "postgresql://shivastra_demo:demo_local_only@demo-db:5432/shivastra_demo"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      JWT_SECRET: "local-demo-jwt-secret-key-not-for-production-2026"
+      TRUST_CLOUDFLARE_ACCESS: "false"
+      STORAGE_PROVIDER: "local"
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - shivastra_demo_net
+
+volumes:
+  shivastra_demo_pgdata:
+    name: shivastra_demo_pgdata
+
+networks:
+  shivastra_demo_net:
+    name: shivastra_demo_net
